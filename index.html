@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D7C6B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Reto 52 Sem." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>RETO AHORRO 52 SEMANAS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Banner principal igual al Excel -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1>RETO AHORRO 52 SEMANAS</h1>
+        <span class="header-meta" id="completedPill">13 / 52 semanas</span>
+      </div>
+
+      <div class="header-menu-wrap">
+        <button
+          type="button"
+          class="menu-trigger"
+          id="menuBtn"
+          aria-label="Abrir menú de opciones"
+          aria-haspopup="menu"
+          aria-expanded="false"
+        >
+          ⋮
+        </button>
+
+        <div class="header-menu hidden" id="headerMenu" role="menu">
+          <button type="button" class="menu-item" id="exportExcelBtn" role="menuitem">
+            <span class="menu-item-icon" aria-hidden="true">↓</span>
+            Exportar Excel (.xlsx)
+          </button>
+          <button type="button" class="menu-item" id="importExcelBtn" role="menuitem">
+            <span class="menu-item-icon" aria-hidden="true">↑</span>
+            Importar Excel (.xlsx)
+          </button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="menu-item menu-item--danger" id="resetBtn" role="menuitem">
+            <span class="menu-item-icon" aria-hidden="true">↺</span>
+            Reiniciar datos
+          </button>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        id="importFileInput"
+        class="sr-only-input"
+        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        aria-label="Seleccionar archivo Excel para importar"
+      />
+    </header>
+
+    <main class="main-layout">
+      <!-- Panel resumen estilo Excel -->
+      <section class="summary-section" aria-label="Resumen del reto">
+        <div class="summary-top-grid">
+          <div class="params-wrap">
+            <div class="params-strip">
+              <button type="button" class="param-row param-row--editable" id="startDateBtn" aria-label="Cambiar fecha inicial" aria-haspopup="dialog" aria-expanded="false">
+                <span class="param-label">Fecha inicial</span>
+                <span class="param-value param-value--editable" id="startDateValue">1/1/2027 ✎</span>
+              </button>
+              <div class="param-row" aria-label="Fecha final calculada automáticamente">
+                <span class="param-label">Fecha final</span>
+                <span class="param-value" id="endDateValue">12/31/2027</span>
+              </div>
+              <div class="param-row" aria-label="Semana actual según la fecha inicial">
+                <span class="param-label">Semana actual</span>
+                <span class="param-value" id="currentWeekValue">0</span>
+              </div>
+              <button type="button" class="param-row param-row--editable" id="weeklyStepBtn" aria-label="Cambiar ahorro semanal base">
+                <span class="param-label">Ahorro semanal</span>
+                <span class="param-value param-value--editable" id="weeklyStepValue">RD$100.00 ✎</span>
+              </button>
+            </div>
+
+            <!-- Selector de fecha personalizado estilo Mint (anclado a Fecha inicial) -->
+            <div
+              class="date-popover hidden"
+              id="datePopover"
+              role="dialog"
+              aria-modal="false"
+              aria-label="Seleccionar fecha inicial"
+            >
+              <div class="dp-header">
+                <span class="dp-month-label" id="dpMonthLabel">Enero de 2027</span>
+                <div class="dp-nav">
+                  <button type="button" class="dp-nav-btn" id="dpPrevBtn" aria-label="Mes anterior">‹</button>
+                  <button type="button" class="dp-nav-btn" id="dpNextBtn" aria-label="Mes siguiente">›</button>
+                </div>
+              </div>
+              <div class="dp-weekdays" aria-hidden="true">
+                <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <div class="dp-grid" id="dpGrid"></div>
+              <div class="dp-footer">
+                <button type="button" class="dp-action-btn" id="dpResetBtn">1/1/2027</button>
+                <button type="button" class="dp-action-btn dp-action-btn--primary" id="dpTodayBtn">Hoy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-table">
+            <div class="kpi-row">
+              <span class="kpi-label">Previsto anual</span>
+              <strong class="kpi-value" id="annualTarget">RD$137,800.00</strong>
+            </div>
+            <div class="kpi-row">
+              <span class="kpi-label">Real acumulado</span>
+              <strong class="kpi-value kpi-value--real" id="actualTotal">RD$9,100.00</strong>
+            </div>
+            <div class="kpi-row">
+              <span class="kpi-label">% de avance</span>
+              <strong class="kpi-value" id="progressPercent">6.60%</strong>
+            </div>
+            <div class="kpi-row">
+              <span class="kpi-label">Faltante</span>
+              <strong class="kpi-value" id="remainingTotal">RD$128,700.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-meta">
+            <span>Avance hacia la meta</span>
+            <span id="progressSummary">13 de 52 semanas completadas</span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="6.6"
+            id="progressTrack"
+          >
+            <div class="progress-fill" id="progressFill" style="width: 6.6%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Área principal: gráfico + tabla (apilado en móvil, lado a lado en escritorio) -->
+      <div class="workspace-grid">
+        <!-- Gráfico Previsto vs. Real acumulado (igual al Excel) -->
+        <aside class="chart-card" aria-label="Gráfico Previsto vs Real acumulado">
+          <h2 class="chart-title">Previsto vs. Real acumulado</h2>
+          <div class="chart-container" id="chartContainer"></div>
+          <div class="chart-legend">
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--planned"></span>
+              Previsto acumulado
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-swatch--actual"></span>
+              Real acumulado
+            </span>
+          </div>
+        </aside>
+
+        <div class="table-column">
+          <!-- Filtros rápidos -->
+          <section class="controls-bar" aria-label="Filtros de semanas">
+            <div class="filter-chips" role="tablist" aria-label="Filtrar semanas">
+              <button type="button" class="chip chip--active" data-filter="all" role="tab" aria-selected="true">
+                Todas <span class="chip-count" id="countAll">52</span>
+              </button>
+              <button type="button" class="chip" data-filter="pending" role="tab" aria-selected="false">
+                Pendientes <span class="chip-count" id="countPending">39</span>
+              </button>
+              <button type="button" class="chip" data-filter="done" role="tab" aria-selected="false">
+                Listas <span class="chip-count" id="countDone">13</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Matriz compacta de las 52 semanas -->
+          <section class="sheet-table-wrap matrix-wrap" aria-label="Matriz de las 52 semanas">
+            <ul class="weeks-matrix" id="weeksList"></ul>
+            <div class="empty-state hidden" id="emptyState">
+              No hay semanas en esta vista.
+            </div>
+          </section>
+
+          <!-- Barra discreta de persistencia -->
+          <footer class="storage-bar storage-bar--compact" aria-label="Estado de guardado">
+            <span class="storage-status" id="storageStatus">
+              <span class="storage-dot" aria-hidden="true"></span>
+              Guardado automáticamente en este dispositivo
+            </span>
+          </footer>
+        </div>
+      </div>
+    </main>
+
+    <!-- Botón flotante inferior (uso con una sola mano) -->
+    <div class="bottom-fab-wrap">
+      <button type="button" class="fab-btn" id="nextWeekBtn">
+        Registrar semana 14
+      </button>
+    </div>
+
+    <!-- Bottom Sheet para registrar / editar -->
+    <div class="sheet-backdrop hidden" id="sheetBackdrop" aria-hidden="true"></div>
+    <section
+      class="bottom-sheet hidden"
+      id="editSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sheetTitle"
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-eyebrow" id="sheetSubtitle">Monto previsto: RD$1,400.00</span>
+          <h2 id="sheetTitle">Semana 14</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeSheetBtn" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <form id="editForm" novalidate>
+        <label class="input-label" for="actualInput">Real ahorrado (RD$)</label>
+        <div class="input-wrap">
+          <span class="input-prefix">RD$</span>
+          <input
+            type="number"
+            id="actualInput"
+            name="actualInput"
+            inputmode="decimal"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" class="quick-btn quick-btn--green" id="usePlannedBtn">
+            Usar previsto
+          </button>
+          <button type="button" class="quick-btn" data-add="100">+100</button>
+          <button type="button" class="quick-btn" data-add="500">+500</button>
+          <button type="button" class="quick-btn quick-btn--danger" id="clearAmountBtn">
+            Limpiar registro
+          </button>
+        </div>
+
+        <p class="sheet-preview" id="sheetPreview">
+          Total acumulado proyectado: <strong>RD$10,500.00</strong>
+        </p>
+
+        <div class="sheet-footer">
+          <button type="submit" class="primary-btn" id="saveBtn">
+            Guardar ahorro
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Bottom Sheet para editar ahorro semanal base -->
+    <section
+      class="bottom-sheet hidden"
+      id="stepSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="stepSheetTitle"
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-eyebrow">Incremento por cada semana del reto</span>
+          <h2 id="stepSheetTitle">Ahorro semanal base</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeStepSheetBtn" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <form id="stepForm" novalidate>
+        <label class="input-label" for="stepInput">Ahorro base semanal (RD$)</label>
+        <div class="input-wrap">
+          <span class="input-prefix">RD$</span>
+          <input
+            type="number"
+            id="stepInput"
+            name="stepInput"
+            inputmode="decimal"
+            min="1"
+            step="1"
+            placeholder="100"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" class="quick-btn" data-step="50">RD$50</button>
+          <button type="button" class="quick-btn" data-step="100">RD$100</button>
+          <button type="button" class="quick-btn" data-step="200">RD$200</button>
+          <button type="button" class="quick-btn" data-step="500">RD$500</button>
+        </div>
+
+        <p class="sheet-preview" id="stepPreview">
+          Meta anual prevista: <strong>RD$137,800.00</strong>
+        </p>
+
+        <div class="sheet-footer">
+          <button type="submit" class="primary-btn">
+            Aplicar ahorro semanal
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Bottom Sheet / Modal para confirmar reinicio de datos -->
+    <section
+      class="bottom-sheet hidden"
+      id="resetSheet"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="resetSheetTitle"
+      aria-describedby="resetSheetDesc"
+    >
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-eyebrow">Confirmar acción</span>
+          <h2 id="resetSheetTitle">¿Reiniciar datos?</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeResetSheetBtn" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+
+      <p class="confirm-text" id="resetSheetDesc">
+        Se borrarán los registros guardados y <strong>las 52 semanas quedarán en blanco (RD$0.00)</strong>
+        con fecha inicial <strong>1/1/2027</strong> y ahorro semanal base <strong>RD$100.00</strong>.
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn confirm-btn--cancel" id="cancelResetBtn">
+          Cancelar
+        </button>
+        <button type="button" class="confirm-btn confirm-btn--danger" id="confirmResetZeroBtn">
+          Sí, reiniciar
+        </button>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

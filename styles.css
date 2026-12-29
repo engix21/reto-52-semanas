@@ -1,0 +1,1355 @@
+:root {
+  /* Paleta y estilo moderno inspirado en Mint */
+  --excel-green: #0d7c6b;
+  --excel-green-dark: #09594c;
+  --excel-green-light: #e5fbf3;
+  --excel-mint-bright: #00c896;
+  --excel-blue: #00c896;
+  --excel-border: #c5e5d9;
+  --excel-grid: #d6efe6;
+  --bg: #effcf7;
+  --surface: #ffffff;
+  --text: #102a25;
+  --text-secondary: #4a6b63;
+  --danger: #d9384a;
+  --danger-bg: #ffecef;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 8px 24px rgba(13, 124, 107, 0.08);
+  --shadow-btn: 0 8px 20px rgba(0, 200, 150, 0.28);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #f3fef9 0%, #ffffff 28%);
+  padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-soft);
+}
+
+/* Header banner estilo Mint */
+.app-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0d7c6b 0%, #0ea388 65%, #00c896 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 18px 52px 15px;
+  margin-bottom: 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 22px rgba(13, 124, 107, 0.22);
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header-menu-wrap {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  z-index: 55;
+}
+
+.menu-trigger {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease;
+}
+
+.menu-trigger:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.header-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 215px;
+  background: #ffffff;
+  border: 1px solid var(--excel-border);
+  border-top: 3px solid var(--excel-green);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 30px rgba(13, 124, 107, 0.22);
+  text-align: left;
+}
+
+.menu-item {
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.menu-item:hover {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+}
+
+.menu-item-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-item--danger {
+  color: var(--danger);
+}
+
+.menu-item--danger .menu-item-icon {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.menu-item--danger:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--excel-grid);
+  margin: 5px 6px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.header-meta {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--excel-green-light);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel resumen estilo tabla Excel (B5:C8 y E5:F8) */
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.params-wrap {
+  position: relative;
+}
+
+/* Selector de fecha personalizado estilo Mint */
+.date-popover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: min(300px, calc(100vw - 24px));
+  background: #ffffff;
+  border: 1px solid var(--excel-border);
+  border-top: 4px solid var(--excel-green);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  box-shadow: 0 14px 34px rgba(13, 124, 107, 0.2);
+}
+
+.dp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dp-month-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--excel-green-dark);
+  text-transform: capitalize;
+}
+
+.dp-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.dp-nav-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--excel-border);
+  border-radius: 8px;
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dp-nav-btn:hover {
+  background: #ccf4e6;
+}
+
+.dp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+
+.dp-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 2px 0;
+}
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dp-day {
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.dp-day:hover {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+}
+
+.dp-day--muted {
+  color: #93b0a8;
+  font-weight: 500;
+}
+
+.dp-day--today {
+  border-color: var(--excel-mint-bright);
+  color: var(--excel-green-dark);
+  font-weight: 800;
+}
+
+.dp-day--selected {
+  background: linear-gradient(135deg, var(--excel-green) 0%, var(--excel-mint-bright) 100%);
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(13, 124, 107, 0.25);
+}
+
+.dp-day--selected:hover {
+  background: linear-gradient(135deg, var(--excel-green-dark) 0%, var(--excel-green) 100%);
+  color: #ffffff;
+}
+
+.dp-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--excel-grid);
+}
+
+.dp-action-btn {
+  border: 1px solid var(--excel-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--excel-green-dark);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.dp-action-btn:hover {
+  background: var(--excel-green-light);
+}
+
+.dp-action-btn--primary {
+  background: var(--excel-green);
+  border-color: var(--excel-green);
+  color: #ffffff;
+}
+
+.dp-action-btn--primary:hover {
+  background: var(--excel-green-dark);
+}
+
+.params-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.param-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border: none;
+  border-bottom: 1px solid var(--excel-border);
+  border-right: 1px solid var(--excel-border);
+  padding: 0;
+  background: transparent;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+}
+
+.param-row--editable {
+  cursor: pointer;
+}
+
+.param-row--editable:active .param-value {
+  background: var(--excel-green-light);
+}
+
+.param-row:nth-of-type(2n),
+.param-row:nth-child(2n) {
+  border-right: none;
+}
+
+.param-row:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.param-label {
+  background: var(--excel-green);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px 8px;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+
+.param-value {
+  background: #ffffff;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 8px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.param-value--editable {
+  color: var(--excel-green-dark);
+  text-decoration: underline dotted var(--excel-green);
+  text-underline-offset: 2px;
+}
+
+.sr-only-input {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+}
+
+.week-row--current {
+  box-shadow: inset 3px 0 0 var(--excel-blue), inset -3px 0 0 var(--excel-blue);
+}
+
+.week-row--current .cell--week {
+  color: var(--excel-blue);
+  font-weight: 800;
+}
+
+.kpi-table {
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  border-bottom: 1px solid var(--excel-border);
+}
+
+.kpi-row:last-child {
+  border-bottom: none;
+}
+
+.kpi-label {
+  background: var(--excel-green);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--excel-border);
+}
+
+.kpi-value {
+  background: #ffffff;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value--real {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+}
+
+.progress-card {
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  padding: 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--excel-green-light);
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--excel-green), var(--excel-mint-bright));
+  transition: width 260ms ease;
+}
+
+/* Gráfico estilo Mint */
+.chart-card {
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  padding: 14px 12px 12px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.chart-title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--excel-green);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.chart-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.chart-tooltip {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  z-index: 25;
+  min-width: 168px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--excel-border);
+  border-top: 3px solid var(--excel-green);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 24px rgba(13, 124, 107, 0.18);
+  font-size: 11.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tooltip-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--excel-green-dark);
+  margin-bottom: 2px;
+}
+
+.chart-tooltip-date {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.45;
+}
+
+.chart-tooltip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.chart-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.chart-tooltip-dot--planned {
+  background: var(--excel-green);
+}
+
+.chart-tooltip-dot--actual {
+  background: var(--excel-mint-bright);
+}
+
+.chart-tooltip-val {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.chart-tooltip-val--muted {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 16px;
+  height: 3px;
+  display: inline-block;
+}
+
+.legend-swatch--planned {
+  background: var(--excel-green);
+}
+
+.legend-swatch--actual {
+  background: var(--excel-blue);
+  position: relative;
+}
+
+.legend-swatch--actual::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--excel-blue);
+  position: absolute;
+  left: 5px;
+  top: -1.5px;
+}
+
+/* Filtros */
+.controls-bar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  padding: 8px 0;
+}
+
+.filter-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--excel-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--excel-green);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.chip--active {
+  background: var(--excel-green);
+  border-color: var(--excel-green);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 124, 107, 0.22);
+}
+
+.chip-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* Tabla de 52 semanas estilo Mint */
+.sheet-table-wrap {
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+/* Matriz compacta de 52 semanas estilo Mint */
+.matrix-wrap {
+  padding: 10px;
+}
+
+.weeks-matrix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.matrix-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 76px;
+  padding: 8px 6px 7px;
+  border: 1px solid var(--excel-border);
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: transform 100ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.matrix-cell:hover {
+  border-color: var(--excel-green);
+  box-shadow: 0 4px 12px rgba(13, 124, 107, 0.14);
+}
+
+.matrix-cell:active {
+  transform: scale(0.97);
+}
+
+.matrix-cell--done {
+  background: linear-gradient(160deg, var(--excel-green-light) 0%, #ffffff 100%);
+  border-color: var(--excel-mint-bright);
+}
+
+.matrix-cell--current {
+  box-shadow: 0 0 0 2px var(--excel-green);
+  border-color: var(--excel-green);
+}
+
+.matrix-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.matrix-week {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--excel-green-dark);
+  letter-spacing: 0.01em;
+}
+
+.matrix-cell--current .matrix-week {
+  color: var(--excel-green);
+}
+
+.matrix-status {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  border: none;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.matrix-status--done {
+  background: var(--excel-mint-bright);
+  color: #06382c;
+}
+
+.matrix-status--pending {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  border: 1px solid var(--excel-border);
+  cursor: pointer;
+}
+
+.matrix-status--pending:hover {
+  background: var(--excel-mint-bright);
+  border-color: var(--excel-mint-bright);
+  color: #06382c;
+}
+
+.matrix-planned {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matrix-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matrix-cell--done .matrix-sub {
+  color: var(--excel-green-dark);
+  font-weight: 700;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* Botón inferior flotante (uso con una sola mano) */
+.bottom-fab-wrap {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 520px;
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.98) 65%, rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 20;
+}
+
+.fab-btn {
+  pointer-events: auto;
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0d7c6b 0%, #00c896 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.fab-btn:active,
+.btn-quick-check:active,
+.primary-btn:active,
+.quick-btn:active {
+  transform: scale(0.98);
+}
+
+.fab-btn--done {
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  border-color: var(--excel-green);
+  box-shadow: none;
+}
+
+/* Bottom Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  z-index: 40;
+}
+
+.bottom-sheet {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-top: 3px solid var(--excel-green);
+  border-radius: 18px 18px 0 0;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 0 auto 12px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-eyebrow {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-header h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  color: var(--excel-green);
+}
+
+.icon-close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--excel-border);
+  border-radius: 10px;
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.input-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--excel-green);
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0 12px;
+  margin-bottom: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--excel-mint-bright);
+  box-shadow: 0 0 0 3px rgba(0, 200, 150, 0.16);
+}
+
+.input-prefix {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--excel-green);
+  margin-right: 6px;
+}
+
+#actualInput,
+#stepInput {
+  width: 100%;
+  height: 52px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.quick-btn {
+  min-height: 42px;
+  border: 1px solid var(--excel-border);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quick-btn--green {
+  grid-column: span 2;
+  border-color: var(--excel-green);
+  background: var(--excel-green-light);
+  color: var(--excel-green-dark);
+}
+
+.quick-btn--danger {
+  grid-column: span 4;
+  border-color: #fca5a5;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.sheet-preview {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-preview strong {
+  color: var(--excel-green);
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0d7c6b 0%, #00c896 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+}
+
+.confirm-text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.confirm-text strong {
+  color: var(--text);
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.confirm-actions--stack {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.confirm-btn--ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.confirm-btn--ghost:hover {
+  background: #f1f5f4;
+  color: var(--text);
+}
+
+.confirm-btn {
+  min-height: 48px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 100ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.confirm-btn:active {
+  transform: scale(0.98);
+}
+
+.confirm-btn--cancel {
+  border: 1px solid var(--excel-border);
+  background: #ffffff;
+  color: var(--excel-green-dark);
+}
+
+.confirm-btn--cancel:hover {
+  background: var(--excel-green-light);
+}
+
+.confirm-btn--danger {
+  border: none;
+  background: var(--danger);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(217, 56, 74, 0.28);
+}
+
+.confirm-btn--danger:hover {
+  background: #bf2b3b;
+}
+
+/* Toast */
+.summary-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.table-column {
+  min-width: 0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--excel-green-dark);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 60;
+  white-space: nowrap;
+}
+
+.storage-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--excel-border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-soft);
+}
+
+.storage-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.storage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--excel-mint-bright);
+  flex-shrink: 0;
+}
+
+.storage-bar--compact {
+  justify-content: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- Tablet (>= 768px) ---------- */
+@media (min-width: 768px) {
+  .app-shell {
+    max-width: 820px;
+    padding: 20px 24px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .app-header h1 {
+    font-size: 24px;
+  }
+
+  .summary-top-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .params-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .param-row {
+    border-right: none;
+    grid-template-columns: 46% 54%;
+  }
+
+  .param-row:nth-last-child(-n + 2) {
+    border-bottom: 1px solid var(--excel-border);
+  }
+
+  .param-row:last-child {
+    border-bottom: none;
+  }
+
+  .param-label {
+    font-size: 13px;
+    border-right: 1px solid var(--excel-border);
+    padding: 9px 12px;
+  }
+
+  .param-value {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+
+  /* Anclar el calendario justo a la derecha de la tabla de fecha en tablet/escritorio */
+  .date-popover {
+    top: 0;
+    left: calc(100% + 12px);
+    width: 296px;
+  }
+
+  .weeks-matrix {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .matrix-cell {
+    min-height: 82px;
+    padding: 9px 8px;
+  }
+
+  .matrix-planned {
+    font-size: 13px;
+  }
+
+  .matrix-sub {
+    font-size: 10px;
+  }
+
+  /* Modales centrados en tablet y escritorio */
+  .bottom-sheet {
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 440px;
+    border-radius: 12px;
+    border: 1px solid var(--excel-border);
+    border-top: 4px solid var(--excel-green);
+    padding: 20px;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+
+  .bottom-fab-wrap {
+    max-width: 820px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 24px 20px;
+    background: none;
+  }
+
+  .fab-btn {
+    width: auto;
+    min-width: 260px;
+    padding: 0 24px;
+    border-radius: 999px;
+  }
+}
+
+/* ---------- Escritorio (>= 1024px) ---------- */
+@media (min-width: 1024px) {
+  body {
+    padding: 20px 16px;
+  }
+
+  .app-shell {
+    max-width: 1200px;
+    min-height: calc(100dvh - 40px);
+    padding: 24px 28px 80px;
+    border: 1px solid var(--excel-border);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Gráfico centrado arriba, tabla de montos abajo */
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .chart-card {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+  }
+
+  .chart-title {
+    font-size: 18px;
+  }
+
+  .table-column {
+    width: 100%;
+  }
+
+  .bottom-fab-wrap {
+    max-width: 1200px;
+    padding: 12px 28px 20px;
+  }
+
+  .weeks-matrix {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .matrix-wrap {
+    padding: 14px;
+  }
+}
