@@ -1192,6 +1192,15 @@ body {
   border-radius: 50%;
   background: var(--excel-mint-bright);
   flex-shrink: 0;
+  transition: background 200ms ease;
+}
+
+.storage-dot--syncing {
+  background: #f59e0b;
+}
+
+.storage-dot--offline {
+  background: #94a3b8;
 }
 
 .storage-bar--compact {
