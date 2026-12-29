@@ -1,9 +1,10 @@
-const CACHE_NAME = "reto-52-semanas-v7";
+const CACHE_NAME = "reto-52-semanas-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./firebase-sync.js",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
