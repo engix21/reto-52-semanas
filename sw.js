@@ -1,4 +1,4 @@
-const CACHE_NAME = "reto-52-semanas-v8";
+const CACHE_NAME = "reto-52-semanas-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
