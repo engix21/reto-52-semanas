@@ -79,24 +79,71 @@ const state = {
   updatedAt: saved ? saved.updatedAt : null,
 };
 
-function persistState() {
+function persistState(options = {}) {
+  const { skipCloud = false } = options;
+  const now = options.updatedAt || new Date().toISOString();
+  state.updatedAt = now;
+  const payload = {
+    startDate: state.startDate,
+    weeklyStep: state.weeklyStep,
+    actuals: state.actuals,
+    updatedAt: now,
+  };
   try {
-    const now = new Date().toISOString();
-    state.updatedAt = now;
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        startDate: state.startDate,
-        weeklyStep: state.weeklyStep,
-        actuals: state.actuals,
-        updatedAt: now,
-      })
-    );
-    updateStorageStatus();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Si el navegador bloquea localStorage (p. ej. modo privado estricto)
   }
+  updateStorageStatus();
+  if (!skipCloud && window.cloudSync && typeof window.cloudSync.save === "function") {
+    window.cloudSync.save(payload);
+  }
 }
+
+window.getCurrentAppPayload = function getCurrentAppPayload() {
+  return {
+    startDate: state.startDate,
+    weeklyStep: state.weeklyStep,
+    actuals: [...state.actuals],
+    updatedAt: state.updatedAt || new Date().toISOString(),
+  };
+};
+
+window.setCloudSyncStatus = function setCloudSyncStatus(mode, text) {
+  if (!el.storageStatus) return;
+  const dotClass =
+    mode === "syncing"
+      ? "storage-dot storage-dot--syncing"
+      : mode === "offline"
+      ? "storage-dot storage-dot--offline"
+      : "storage-dot";
+  el.storageStatus.innerHTML = `<span class="${dotClass}" aria-hidden="true"></span>${text}`;
+};
+
+window.applyRemoteState = function applyRemoteState(remote) {
+  if (
+    !remote ||
+    typeof remote.startDate !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(remote.startDate) ||
+    typeof remote.weeklyStep !== "number" ||
+    remote.weeklyStep <= 0 ||
+    !Array.isArray(remote.actuals) ||
+    remote.actuals.length !== TOTAL_WEEKS
+  ) {
+    return;
+  }
+
+  state.startDate = remote.startDate;
+  state.weeklyStep = Math.round(remote.weeklyStep * 100) / 100;
+  state.actuals = remote.actuals.map((val) => {
+    if (val === null || val === undefined || val === "") return null;
+    const num = Number(val);
+    return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : null;
+  });
+
+  persistState({ skipCloud: true, updatedAt: remote.updatedAt || new Date().toISOString() });
+  render();
+};
 
 const currencyFormatter = new Intl.NumberFormat("es-DO", {
   minimumFractionDigits: 2,
