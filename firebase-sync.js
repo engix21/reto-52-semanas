@@ -22,11 +22,30 @@ let db = null;
 let docRef = null;
 let ready = false;
 let lastPushedAt = null;
+let lastKnownRemoteMs = 0;
 
 function setStatus(mode, text) {
   if (typeof window.setCloudSyncStatus === "function") {
     window.setCloudSyncStatus(mode, text);
   }
+}
+
+function formatClock(iso) {
+  try {
+    return new Intl.DateTimeFormat("es-DO", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
+function nextMonotonicISO(candidateISO) {
+  const candidateMs = candidateISO ? Date.parse(candidateISO) : Date.now();
+  const safeMs = Math.max(Date.now(), candidateMs, lastKnownRemoteMs + 1000);
+  lastKnownRemoteMs = safeMs;
+  return new Date(safeMs).toISOString();
 }
 
 async function saveToCloud(payload) {
@@ -35,23 +54,24 @@ async function saveToCloud(payload) {
     return;
   }
 
+  // Garantiza que una edición local siempre sea más reciente que el último estado remoto,
+  // incluso si el reloj del celular está atrasado respecto a la PC.
+  const safeUpdatedAt = nextMonotonicISO(payload.updatedAt);
+  lastPushedAt = safeUpdatedAt;
+
   try {
     setStatus("syncing", "Sincronizando con la nube...");
-    lastPushedAt = payload.updatedAt;
     await setDoc(docRef, {
-      startDate: payload.startDate,
-      weeklyStep: payload.weeklyStep,
-      actuals: payload.actuals,
-      updatedAt: payload.updatedAt,
+      startDate: String(payload.startDate),
+      weeklyStep: Number(payload.weeklyStep),
+      actuals: payload.actuals.map((v) => (v === null || v === undefined ? null : Number(v))),
+      updatedAt: safeUpdatedAt,
     });
-    const time = new Intl.DateTimeFormat("es-DO", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(payload.updatedAt));
-    setStatus("synced", `Sincronizado en la nube (${time})`);
+    const time = formatClock(safeUpdatedAt);
+    setStatus("synced", time ? `Sincronizado en la nube (${time})` : "Sincronizado en la nube");
   } catch (err) {
     console.warn("Error al sincronizar con Firestore:", err);
-    setStatus("offline", "Guardado local (sin conexión)");
+    setStatus("offline", "Error al sincronizar (guardado local)");
   }
 }
 
@@ -71,8 +91,12 @@ function startSync() {
     onSnapshot(
       docRef,
       (snapshot) => {
+        // Ignorar snapshots locales intermedios generados por nuestra propia escritura
+        if (snapshot.metadata && snapshot.metadata.hasPendingWrites) {
+          return;
+        }
+
         if (!snapshot.exists()) {
-          // Primera vez: subir el estado local actual a Firestore
           if (typeof window.getCurrentAppPayload === "function") {
             saveToCloud(window.getCurrentAppPayload());
           }
@@ -81,6 +105,11 @@ function startSync() {
 
         const remote = snapshot.data();
         if (!remote || !Array.isArray(remote.actuals)) return;
+
+        const remoteMs = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
+        if (remoteMs > lastKnownRemoteMs) {
+          lastKnownRemoteMs = remoteMs;
+        }
 
         // Ignorar eco de nuestro propio guardado reciente
         if (remote.updatedAt && remote.updatedAt === lastPushedAt) {
@@ -91,33 +120,26 @@ function startSync() {
           typeof window.getCurrentAppPayload === "function"
             ? window.getCurrentAppPayload()
             : null;
-
-        const remoteTime = remote.updatedAt ? Date.parse(remote.updatedAt) : 0;
-        const localTime =
+        const localMs =
           localPayload && localPayload.updatedAt
             ? Date.parse(localPayload.updatedAt)
             : 0;
 
-        // Si el remoto es más reciente (o el dispositivo local aún no ha guardado), aplicar remoto
-        if (!localTime || remoteTime >= localTime) {
+        if (!localMs || remoteMs > localMs) {
           if (typeof window.applyRemoteState === "function") {
             window.applyRemoteState(remote);
           }
-          const time = remote.updatedAt
-            ? new Intl.DateTimeFormat("es-DO", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }).format(new Date(remote.updatedAt))
-            : "";
+          const time = remote.updatedAt ? formatClock(remote.updatedAt) : "";
           setStatus(
             "synced",
-            time
-              ? `Sincronizado en la nube (${time})`
-              : "Sincronizado en la nube"
+            time ? `Sincronizado en la nube (${time})` : "Sincronizado en la nube"
           );
-        } else if (localPayload) {
-          // Si local es más nuevo (editado offline), subirlo a la nube
-          saveToCloud(localPayload);
+        } else if (localMs === remoteMs) {
+          const time = remote.updatedAt ? formatClock(remote.updatedAt) : "";
+          setStatus(
+            "synced",
+            time ? `Sincronizado en la nube (${time})` : "Sincronizado en la nube"
+          );
         }
       },
       (err) => {
